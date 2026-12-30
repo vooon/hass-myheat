@@ -281,6 +281,10 @@ class LocalApiClient:
             {"login": self._username, "pswd": self._password},
             auth=False,
         )
+        # Some controllers encode login status as JSON integers.
+        status = data.get("status")
+        if type(status) is int and status in (0, 1):
+            data["status"] = bool(status)
         data = _validate_response(LOCAL_LOGIN_SCHEMA, data, "/api/login")
         if data.get("status") is not True:
             raise LocalAuthError("Invalid local MY HEAT credentials")
