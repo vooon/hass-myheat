@@ -95,6 +95,9 @@ The integration can use the controller's local web API as a fallback/enrichment
 source and for supported local write operations. Configure it from the
 integration's **Options** flow.
 
+The integration accepts both Boolean (`true`/`false`) and integer (`1`/`0`)
+login status values from the controller.
+
 Local API options:
 
 | Option              | Default      | Notes                                                  |

@@ -64,11 +64,12 @@ def local_client(session) -> LocalApiClient:
     )
 
 
-async def test_local_login_stores_cookie_and_sends_it():
+@pytest.mark.parametrize("status", [True, 1])
+async def test_local_login_stores_cookie_and_sends_it(status):
     session = FakeSession(
         [
             FakeResponse(
-                {"status": True},
+                {"status": status},
                 headers={"Set-Cookie": "EspSessId=session-id; Max-Age=86400; Path=/;"},
             ),
             FakeResponse(MOCK_LOCAL_OBJ_STATE),
@@ -84,11 +85,20 @@ async def test_local_login_stores_cookie_and_sends_it():
     assert session.requests[1]["headers"]["Cookie"] == "EspSessId=session-id"
 
 
-async def test_local_failed_login_raises_auth_error():
-    session = FakeSession([FakeResponse({"status": False})])
+@pytest.mark.parametrize("status", [False, 0])
+async def test_local_failed_login_raises_auth_error(status):
+    session = FakeSession([FakeResponse({"status": status})])
     client = local_client(session)
 
     with pytest.raises(LocalAuthError):
+        await client.async_login()
+
+
+@pytest.mark.parametrize("status", [2, -1, "1", 1.0, None])
+async def test_local_login_rejects_invalid_status(status):
+    client = local_client(FakeSession([FakeResponse({"status": status})]))
+
+    with pytest.raises(LocalResponseError, match="unexpected data"):
         await client.async_login()
 
 
